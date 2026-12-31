@@ -8,6 +8,7 @@ func _ready() -> void:
 		"bot_run":
 			Game.save.tutorial = true; Game.save.beast = "pfennig"; Game.save.beasts = ["pfennig"]; Game.save.build.kennel = 1; Game.save.weapons = Data.WEAPONS.keys(); Game.save.load = ["pistol", "prayerwheel", "absolution"]; Game.save.load = Array(a[2].split(",")) if a.size() > 2 else Game.save.load; await main.to_hq(); print("BOT hq ok"); main.descend()
 		"bot_shot": Game.opt.quality = int(a[3]) if a.size() > 3 else 1; Game.opt.scale = 1.; Look.apply(get_viewport()); _shot(a[2])
+		"bot_die": _die()
 		"bot_tut": main.new_game(); await get_tree().create_timer(2.).timeout; main.skip = true
 func press(a: String, on := true) -> void:
 	if on: Input.action_press(a)
@@ -61,7 +62,7 @@ func room(id: String, dep: int, kind := "aff") -> void:
 	Game.run = {}; Game.begin(); Game.run.beast = ""; main.mode = "run"; main.player.vm.visible = true; main.player.vm.process_mode = PROCESS_MODE_INHERIT; main.player.lamp_on = true; main.player.reset(); var q := Descent.new(); q.main = main; main.descent = q; main.add_child(q); q.step = dep - 1; q.enter({"kind": kind, "room": id}); q.waves = []; q.set_process(false); main.hud.banner_t = 0.; Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 func foes(l: Array) -> void:
 	var i := 0
-	for n in l: var e := Enemy.make(n, Vector3(-1.8 + i * 1.8, .1, -6.4 - (i % 2) * 1.2), {}); e.set_physics_process(false); e.face(main.player.global_position, 99.); e.creature.play(["idle", "walk", "attack"][i % 3], .5); i += 1
+	for n in l: var e := Enemy.make(n, Vector3(-1.5 + i * 1.5, .1, -4.6 - (i % 2) * .7), {}); e.set_physics_process(false); e.face(main.player.global_position, 99.); e.creature.play(["idle", "walk", "attack"][i % 3], .5); i += 1
 func _shot(n: String) -> void:
 	get_viewport().disable_3d = true
 	var p: Player = main.player; Game.save.weapons = Data.WEAPONS.keys(); Game.save.build = {"armoury": 2, "dispensary": 2, "kennel": 1, "records": 1, "chapel": 1, "boiler": 1}; Game.save.beasts = ["pfennig"]; Game.save.beast = "pfennig"; Game.save.souls = ["tau"]; Game.save.bank = {"scruple": 240, "wire": 5, "ticket": 12}; Game.save.lore = ["l01", "l07", "l21", "l08"]; var w := n.split("-")
@@ -101,6 +102,26 @@ func _shot(n: String) -> void:
 				if act2 == "reload": p.vm.ammo[g] = 0; p.vm.reload(); await hold(p.vm.W.reload * .45); p.vm.set_process(false)
 				if act2 == "ads": p.vm.set_process(false); p.foc = 1.; p.set_process(false); p.cam.fov = 66; p.vm._pose(.01)
 				await snap(n + "_" + g); p.vm.set_process(true); get_viewport().disable_3d = true
-		"hunt": Game.save.load = ["absolution"]; room("court", 4, "hunt"); await hold(1.); p.place(Vector3(0, .1, -15.), 0.); await hold(1.5); main.descent._wake_visitor(); main.descent.boss.set_physics_process(false); main.descent.boss.creature.play("attack", .5); await hold(1.2); await snap(n)
-		"boss": Game.save.load = ["widow"]; room("registry", 8, "boss"); await hold(1.); p.place(Vector3(0, .1, -24.), 0.); await hold(1.5); main.descent.boss.wake(); main.descent._bar(main.descent.boss, "The Registrar", "Minos, as was. Admissions."); await hold(1.6); await snap(n)
+		"hunt": Game.save.load = ["absolution"]; room("court", 4, "hunt"); await hold(1.); p.place(Vector3(0, .1, -18.5), 0.); await hold(1.5); main.descent._wake_visitor(); main.descent.boss.set_physics_process(false); main.descent.boss.creature.play("attack", .5); await hold(1.2); await snap(n)
+		"boss": Game.save.load = ["widow"]; room("registry", 8, "boss"); await hold(1.); p.place(Vector3(0, .1, -26.), 0.); await hold(1.5); main.descent.boss.wake(); main.descent._bar(main.descent.boss, "The Registrar", "Minos, as was. Admissions."); await hold(1.6); await snap(n)
 	get_tree().quit()
+
+func ok(n: String, c: bool) -> void: print("BOT ", "PASS " if c else "FAIL ", n)
+func _die() -> void:
+	var p: Player = main.player; var M: Menus = main.menus; Game.save.tutorial = true; Game.save.bank = {"scruple": 9999}; for k in Data.MATS: Game.save.bank[k] = 99
+	await main.to_hq(); ok("hq", main.mode == "hq" and p.active)
+	for b in Data.BUILDINGS:
+		for i in 3:
+			main.open_station(b); for x in buttons(M.cur): if x.text in ["Build", "Improve"]: x.pressed.emit(); break
+			await hold(.2)
+		M.close()
+	ok("all buildings tier 3 " + str(Game.save.build), Game.save.build.values().all(func(v): return v == 3)); ok("pfennig", Game.save.beast == "pfennig")
+	for k in 6: main.open_station("armoury"); for x in buttons(M.cur): if x.text == "Forge": x.pressed.emit(); break
+	ok("all weapons forged", Game.save.weapons.size() == 7); M._carry("censer", 3); ok("three carried " + str(Game.save.load), Game.save.load.size() == 3); M._wear("charm_nib", "charm", false, false); ok("gear worn", Game.worn("cheat") == 1.); M._toggle_pen("crowd"); M._toggle_pen("lies"); M._toggle_pen("dark"); ok("penance", is_equal_approx(Game.pen(), 1.6))
+	Game.save.lore = Data.LORE.keys(); Game.save.souls = ["tau", "leocadia"]; Game.save.soul = "leocadia"; for i in 4: M.jtab = i; M.journal(); await hold(.1)
+	M.options(M.pause); await hold(.1); M.rebinding = "use"; var e := InputEventKey.new(); e.pressed = true; e.physical_keycode = KEY_T; M._input(e); await hold(.2); ok("rebinding", Game.key("use") == "T"); Game.opt.keys = {}; Game.bind(); M.pause(); await hold(.1); M.close(); ok("menus close and unpause", not get_tree().paused and not M.open())
+	Game.demo = false; Game.store(); Game.save = {}; Game.load_all(); ok("save round trip", Game.save.weapons.size() == 7 and int(Game.save.build.boiler) == 3); Game.demo = true; DirAccess.remove_absolute(Game.PATH)
+	main.descend(); await hold(7.); ok("in run, three weapons, two afflictions", main.mode == "run" and p.vm.slots.size() == 3 and Game.run.aff.size() >= 1 and Game.run.cheat == 1)
+	p.iframe = 0.; p.armour = 0.; Game.run.delirium = 0.; p.hurt(9999., Vector3.ZERO); ok("cheat death", p.hp > 0. and p.active); p.iframe = 0.; Game.run.delirium = 4.; p.hurt(9999., Vector3.ZERO); await hold(8.5); ok("false death", p.active and not p.frozen and Game.run.has("lied")); p.phial(); await hold(1.); ok("phial", Game.run.phials == 2); for a in Data.AFFLICTIONS: Game.add_aff(a)
+	p.vm.grenade(); p.dash(); await hold(6.); main.descent.blackout(p, true); await hold(4.); M.shop([{"n": "x", "c": 0, "t": "y", "f": func(): pass}]); await hold(.1); M.close(); p.iframe = 0.; p.armour = 0.; Game.run.delirium = 0.; Game.run.cheat = 0; p.hurt(99999., Vector3.ZERO); await hold(4.); ok("death certificate", M.open()); var bs := buttons(M.cur); if bs.size(): bs[-1].pressed.emit()
+	await hold(5.); ok("home again", main.mode == "hq" and p.active and p.hp > 0. and Game.run.is_empty()); main.to_title(); await hold(1.); ok("title", main.mode == "title" and M.open()); get_tree().quit()

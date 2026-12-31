@@ -21,6 +21,7 @@ func load_all() -> void:
 	if FileAccess.file_exists(OPT):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(OPT))
 		if d is Dictionary: opt.merge(d, true)
+	opt.quality = clampi(int(opt.quality), 0, 3); opt.difficulty = clampi(int(opt.difficulty), 0, 2)   # JSON numbers come back as floats
 func store() -> void:
 	if demo: return
 	var f := FileAccess.open(PATH + ".tmp", FileAccess.WRITE); f.store_string(JSON.stringify(save, " ")); f.close(); DirAccess.rename_absolute(PATH + ".tmp", PATH)

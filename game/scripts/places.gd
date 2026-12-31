@@ -49,6 +49,7 @@ static func hq(m) -> Kit:
 	k.box(k.M_WOOD, Vector3(L + .06, 2.1, -9.3), Vector3(.05, 1.3, 3.4), false, 0, .02); k.lamp(Vector3(L + 2.2, 3.0, -9.4), Color(1., .68, .34), 4., 8., "hanging_industrial_lamp", .05, 1.4)
 	if T.call("armoury") >= 2: k.prop("Barrel_01", Vector3(L + .7, 0, -13.4), .3); k.prop("wooden_military_crate", Vector3(L + .8, .52, -7.2), 1.7, .8, false)
 	Station.add(k, Vector3(L + 2.6, 0, -9.3), "Speak with Knell", m.open_station.bind("armoury")).person("knell", {}, "work", PI * .5)
+	for q in [["hatchet", .0, .5], ["old_gas_mask", .35, 1.], ["rusted_hacksaw", -.45, .2], ["machete", .75, 1.4]]: k.prop(q[0], Vector3(L + 1.2, k.anchors.get("bench", .78), -9.4 + q[1] * 1.3), q[2], 1., false)
 	# dispensary
 	k.prop("GothicCabinet_01", Vector3(R - .4, 0, -9.9), -PI * .5); k.prop("vintage_cabinet_01", Vector3(R - .4, 0, -8.2), -PI * .5); k.prop("painted_wooden_cabinet", Vector3(R - .4, 0, -11.8), -PI * .5); k.prop("WoodenTable_01", Vector3(R - 2.4, 0, -12.6), 0.); k.prop("chemistry_set", Vector3(R - 2.4, .8, -12.6), .2, 1., false); k.plaque("DISPENSARY", Vector3(R - .03, 3.9, -9.8), Vector3(-1, 0, 0), Vector2(2.8, .5), Color(.93, .9, .8), Color(.06, .2, .14)); k.lamp(Vector3(R - 2.2, 3.0, -9.8), Color(1., .78, .5), 4., 8., "hanging_industrial_lamp", .05, 1.4)
 	for i in 3 + T.call("dispensary") * 3: Fx.jar(k, Vector3(R - .5, [1.52, 1.52, 1.95][i % 3] if false else 1.9, -7.7 - i * .3), .55, i % 3 == 0, Color(1., .5, .2))
@@ -56,6 +57,8 @@ static func hq(m) -> Kit:
 	# records
 	for i in 3 + T.call("records"): k.prop("wooden_bookshelf_worn", Vector3(L + .35, 0, -16. - i * 1.45), PI * .5, 1.2)
 	k.prop("metal_office_desk", Vector3(L + 3.4, 0, -18.4), PI * .5); k.prop("vintage_oil_lamp", Vector3(L + 3.4, .78, -17.8), 0., 1., false); k.lamp(Vector3(L + 3.4, 1.35, -17.8), Color(1., .7, .36), 2.4, 6., "", .07); k.plaque("RECORDS", Vector3(L + .03, 3.9, -18.), Vector3(1, 0, 0), Vector2(2.4, .5), Color(.93, .9, .8), Color(.2, .14, .06)); Station.add(k, Vector3(L + 2.2, 0, -18.4), "Speak with Mina Aschenbrand", m.open_station.bind("records")).person("mina", {"gown": Color(.16, .20, .20)}, "idle", -PI * .5)
+	for q in [["round_spectacles", -.5, .4], ["pocket_watch", -.2, 1.], ["cigarette_case", .1, .3], ["vintage_lighter", .25, 2.]]: k.prop(q[0], Vector3(L + 3.4, .78, -18.4 + q[1]), q[2], 1., false)
+	k.prop("standing_chalkboard_01", Vector3(L + 2.2, 0, -21.4), .7); k.on_wall("ornate_mirror_01", Vector3(R, 1.7, -14.9), Vector3(-1, 0, 0), 1.)
 	# kennel
 	k.plaque("KENNEL", Vector3(R - .03, 3.6, -17.4), Vector3(-1, 0, 0), Vector2(2., .45)); var kt: int = T.call("kennel")
 	if kt > 0: k.prop("wicker_basket_01", Vector3(R - 1.0, 0, -16.6), .4, 1.6, false); k.prop("wooden_bucket_01", Vector3(R - .6, 0, -18.4), 1.); k.lamp(Vector3(R - 1.4, 2.8, -17.4), Color(1., .64, .3), 3., 6., "wooden_lantern_01", .1); k.anchors.beast = Vector3(R - 2.2, .1, -17.0)

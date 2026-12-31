@@ -30,6 +30,7 @@ func txt(f: Font, p: Vector2, t: String, s: int, c: Color, al := HORIZONTAL_ALIG
 func wid(f: Font, t: String, s: int) -> float: return f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
 func plate(r: Rect2, bg := UI.ENAMEL, a := .92) -> void: draw_rect(r.grow(3), Color(0, 0, 0, .35 * a)); draw_rect(r, Color(bg, a)); draw_rect(r.grow(-4), Color(UI.PALE, .55 * a), false, 1.5)
 func _draw() -> void:
+	if main.menus.open() and main.mode != "title": return
 	var z := size; var p: Player = Game.player
 	if letter > 0.: draw_rect(Rect2(0, 0, z.x, z.y * .11 * letter), Color.BLACK); draw_rect(Rect2(0, z.y * (1. - .11 * letter), z.x, z.y * .12), Color.BLACK)
 	if show_hud and is_instance_valid(p) and p.active:
@@ -83,7 +84,7 @@ func _cross(z: Vector2, p: Player) -> void:
 	if t != "": var kk := Game.key("use"); var w := wid(Data.f_text, t, 29) + 58; var q := Vector2(c.x - w * .5, z.y * .60); draw_rect(Rect2(q + Vector2(-14, -4), Vector2(w + 28, 48)), Color(0, 0, 0, .5)); draw_rect(Rect2(q + Vector2(0, 4), Vector2(34, 32)), UI.BONE); draw_string(Data.f_sign, q + Vector2(0, 31), kk, 1, 34, 27 if kk.length() < 3 else 16, UI.INK); txt(Data.f_text, q + Vector2(48, 31), t, 29, UI.BONE)
 func _top(z: Vector2) -> void:
 	if obj != "": var hl := obj_t; txt(Data.f_sign, Vector2(64, 74), obj.to_upper(), 34, UI.BONE.lerp(UI.BRASS, hl)); txt(Data.f_ital, Vector2(64, 104), obj_sub, 22, Color(UI.PALE, .8)); draw_rect(Rect2(46, 46, 4, 62), UI.MERC)
-	if not Game.run.is_empty(): txt(Data.f_sign, Vector2(z.x - 364, 78), str(int(Game.run.grain)), 42, UI.BRASS, HORIZONTAL_ALIGNMENT_RIGHT, 300); txt(Data.f_ital, Vector2(z.x - 364, 104), "grains", 20, Color(UI.PALE, .7), HORIZONTAL_ALIGNMENT_RIGHT, 300)
+	if not Game.run.is_empty() and main.mode == "run": txt(Data.f_sign, Vector2(z.x - 364, 78), str(int(Game.run.grain)), 42, UI.BRASS, HORIZONTAL_ALIGNMENT_RIGHT, 300); txt(Data.f_ital, Vector2(z.x - 364, 104), "grains", 20, Color(UI.PALE, .7), HORIZONTAL_ALIGNMENT_RIGHT, 300)
 func _boss(z: Vector2) -> void:
 	var w := 860.; var x := z.x * .5 - w * .5; var y := 92.; txt(Data.f_sign, Vector2(x, y - 14), boss_name.to_upper(), 42, UI.BONE, HORIZONTAL_ALIGNMENT_CENTER, w); draw_rect(Rect2(x - 3, y - 3, w + 6, 16), Color(0, 0, 0, .7)); draw_rect(Rect2(x, y, w * clampf(boss_v, 0, 1), 10), UI.MERC); draw_rect(Rect2(x, y, w, 10), Color(UI.PALE, .5), false, 1.5); draw_rect(Rect2(x, y + 15, w * clampf(boss.stag / boss.d.stag if not boss.kneeling() else 1., 0, 1), 4), UI.BRASS); txt(Data.f_ital, Vector2(x, y + 44), boss_sub, 21, Color(UI.PALE, .75), HORIZONTAL_ALIGNMENT_CENTER, w)
 	for f: float in ([.68, .34] if boss.id == "registrar" else [.45]): draw_line(Vector2(x + w * f, y - 3), Vector2(x + w * f, y + 13), UI.BONE, 2.)

@@ -25,7 +25,7 @@ func build(k: Kit) -> void:
 func _ready() -> void: add_to_group("use")
 func use_point() -> Vector3: return global_position + Vector3.UP * 1.3
 func unlock() -> void:
-	locked = false; bulb.light_color = Color(1., .78, .45); bulb.light_energy = 1.8; Sfx.at("lock", global_position)
+	locked = false; bulb.light_color = Color(1., .78, .45); bulb.light_energy = 1.8; if is_inside_tree(): Sfx.at("lock", global_position)
 func prompt() -> String: return "Locked" if locked else "Go through: " + String(tag.get("title", "door")).capitalize()
 func interact(_p) -> void:
 	if locked: Sfx.at("dry", global_position); return

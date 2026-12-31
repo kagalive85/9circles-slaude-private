@@ -98,7 +98,7 @@ static func make(id: String, seed_: int, tags := []) -> Kit:
 					bed(k, Vector3(s * (k.w * .5 - 1.35), 0, z + 1.1), s * PI * .5, r.randf() < .45)
 					if r.randf() < .5: curtain(k, Vector3(s * (k.w * .5 - .1), 0, z - .9), Vector3(s * (k.w * .5 - 2.4), 0, z - .9))
 					if r.randf() < .6: k.prop("painted_wooden_nightstand", Vector3(s * (k.w * .5 - .4), 0, z + .1), -s * PI * .5)
-			k.prop("wheelchair_01", Vector3(.8, 0, -k.l * .45), 2.2); k.prop("vintage_crutches_01", Vector3(-1.2, 0, -k.l * .7), .6, 1., false)
+			k.prop("wheelchair_01", Vector3(.8, 0, -k.l * .45), 2.2); k.prop("standing_chalkboard_01", Vector3(3.6, 0, -k.l + 2.2), -.5); k.prop("vintage_suitcase", Vector3(-.9, 0, -k.l * .3), .8); k.prop("vintage_crutches_01", Vector3(-1.2, 0, -k.l * .7), .6, 1., false)
 			for i in 3: k.lamp(Vector3(0, 3.5, -k.l * (.18 + i * .32)), Color(.92, .86, .62), 3.4, 9.5, "hanging_industrial_lamp", .5 if i == 1 else .06, .9)
 			k.mist(.10, .8)
 		"gallery":
@@ -199,6 +199,8 @@ static func make(id: String, seed_: int, tags := []) -> Kit:
 			for i in 150: var p := Vector3(r.randf_range(-14, 14), r.randf_range(5., 11.), -r.randf_range(2, 40)); k.box(pap, p, Vector3(.16, .26, .004), false, r.randf() * 6.); k.box(Mats.simple(Color(.05, .04, .03)), p + Vector3.UP * 1.6, Vector3(.004, 3., .004), false)
 			for i in 14: var s := -1. if i % 2 else 1.; k.prop("wooden_bookshelf_worn", Vector3(s * 14.6, 0, -4. - (i / 2) * 5.2), -s * PI * .5, 1.7)
 			for i in 4: k.lamp(Vector3([-5., 5., -5., 5.][i], 5.6, [-10., -10., -26., -26.][i]), Color(1., .58, .26), 6., 15., "Chandelier_02", .15, 5.)
+			var ds := SpotLight3D.new(); ds.light_color = Color(1., .74, .44); ds.light_energy = 16.; ds.spot_range = 20.; ds.spot_angle = 30.; ds.light_volumetric_fog_energy = 1.6; k.add_child(ds); ds.look_at_from_position(Vector3(0, 9.4, -k.l + 13.), Vector3(0, 1.4, -k.l + 6.2), Vector3.UP); k._shadow(ds)
+			for s: float in [-1., 1.]: k.box(k.M_WOOD, Vector3(s * 3.1, .95, -k.l + 8.4), Vector3(3.4, 1.3, .8), true, 0, .04); k.lamp(Vector3(s * 4.2, 2.2, -k.l + 8.2), Color(1., .56, .22), 4., 9., "", .25); for i in 5: k.prop("wooden_candlestick", Vector3(s * (3.6 + i * .28), 1.6, -k.l + 8.4), 0., 1., false); Fx.candle(k, Vector3(s * (3.6 + i * .28), 1.98, -k.l + 8.4))
 			k.mist(.15, 1.4, Color(.66, .58, .48))
 	if not (id in ["court"]): k.gore_scatter({"ward": 9, "baths": 8, "refectory": 8, "dispensary": 1, "registry": 10}.get(id, 6))
 	if not (id in ["court"]): Fx.dust(k, Vector3(k.w, k.h, k.l))

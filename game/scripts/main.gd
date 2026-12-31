@@ -114,6 +114,15 @@ func open_journal() -> void: menus.journal()
 func open_cases() -> void: menus.jtab = 3; menus.journal()
 func gramophone() -> void: rec = (rec + 1) % 4; Sfx.ui("tick"); Sfx.music(["hq", "gramophone", "menu", "explore_0"][rec], 1.5)
 # ---- down
+## Behind the black screen: build every creature once and draw it with the main effects, so nothing compiles mid-fight.
+var warm := false
+func prewarm() -> void:
+	if warm: return
+	warm = true; var l := []; var f := -player.cam.global_basis.z; var o := player.cam.global_position + f * 5.; var i := 0
+	for n in Data.ENEMIES: var c := Creature.new(); world.add_child(c); c.global_position = o + Vector3((i % 5) - 2., -1.4, -(i / 5) * 2.); c.setup(n); l.append(c); i += 1; await get_tree().process_frame
+	Fx.blood(o, Vector3.UP, true); Fx.burst(o, Color.WHITE, .5); Fx.slam(o, 1., Color.WHITE); Fx.impact(o + Vector3.DOWN, Vector3.UP); Fx.arc(o, o + Vector3.UP); Fx.gibs(o, 4); Fx.smoke(o, Vector3.UP); Hazard.ring(o + Vector3.DOWN, 1., .1, 0.); var b := Orb.shoot("tear", o, Vector3.UP, 0.); var p := Orb.shoot("paper", o, Vector3.UP, 0.); l.append_array([b, p])
+	for k in 4: await get_tree().process_frame
+	for c in l: if is_instance_valid(c): c.queue_free()
 func descend() -> void:
 	calm(); mode = "cut"; player.frozen = true; await Fx.fade(1., .7); Sfx.ui("lift", -3.); await get_tree().create_timer(2.6).timeout; Sfx.ui("bell_desk"); mode = "run"; player.frozen = false; player.vm.visible = true; player.vm.process_mode = PROCESS_MODE_INHERIT; player.lamp_on = true; player.cam.make_current(); descent = Descent.new(); descent.main = self; add_child(descent); descent.start()
 func _died() -> void:

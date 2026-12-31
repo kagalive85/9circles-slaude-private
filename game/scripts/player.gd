@@ -55,7 +55,7 @@ func last_rites(e: Enemy) -> void:
 	rite_t = .55; iframe = 1.; frozen = true; vm.rite(); Fx.slowmo(.35, .28); var to := e.global_position + (global_position - e.global_position).normalized() * (1.25 if not e.big else 2.4); to.y = global_position.y; var tw := create_tween().set_parallel(); tw.tween_property(self, "global_position", to, .12); var d := e.global_position - to; tw.tween_property(self, "yaw", yaw + wrapf(atan2(-d.x, -d.z) - yaw, -PI, PI), .12); tw.tween_property(self, "pitch", -.12, .12)
 	await get_tree().create_timer(.17, true, false, true).timeout
 	if is_instance_valid(e): e.rite(); heal(16. + 10. * Game.aff("gargle")); vm.grant(.22); Game.stat("finish"); Fx.shake(.45); Fx.hurt = .12
-	frozen = false; Game.delirious(-.25)
+	frozen = false; Game.delirious(-.08)
 func heal(n: float) -> void: hp = minf(max_hp, hp + n)
 func phial() -> void:
 	if phial_t > 0. or Game.run.get("phials", 0) < 1 or hp >= max_hp: return

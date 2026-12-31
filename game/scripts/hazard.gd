@@ -23,7 +23,7 @@ func _physics_process(d: float) -> void:
 			if t <= 0.:
 				if _flat() < r and pl.global_position.y < 1.4: pl.hurt(dmg, global_position)
 				if snd != "": Sfx.at(snd, global_position, 0.)
-				Fx.shake(clampf(1. - _flat() / 14., 0, 1) * .4); Fx.burst(global_position + Vector3.UP * .3, col, r * .35); queue_free()
+				Fx.shake(clampf(1. - _flat() / 14., 0, 1) * .4); Fx.slam(global_position, r, col); queue_free()
 		"wave":
 			r += spd * d; ringm.scale = Vector3(r, 2.2, r)
 			if not hit and absf(_flat() - r) < .55 and pl.global_position.y < .45: hit = true; pl.hurt(dmg, global_position)

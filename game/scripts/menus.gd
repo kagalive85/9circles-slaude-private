@@ -22,7 +22,11 @@ func _input(e: InputEvent) -> void:
 func frame(title: String, sub: String, body: Control, foot: Array = []) -> Control:
 	var r := Control.new(); UI.full(r); r.add_child(UI.dim(.80)); var m := MarginContainer.new(); UI.full(m); m.add_theme_constant_override("margin_left", 110); m.add_theme_constant_override("margin_right", 110); m.add_theme_constant_override("margin_top", 58); m.add_theme_constant_override("margin_bottom", 44); r.add_child(m); var v := UI.v(12); m.add_child(v)
 	v.add_child(UI.label(title.to_upper(), Data.f_sign, 74, UI.BONE)); if sub != "": v.add_child(UI.label(sub, Data.f_ital, 26, UI.BRASS, 0, true))
-	v.add_child(UI.rule(Color(UI.PALE, .4), 2)); body.size_flags_vertical = SIZE_EXPAND_FILL; v.add_child(body); var h := UI.h(16); h.alignment = BoxContainer.ALIGNMENT_END; v.add_child(h); for b in foot: h.add_child(b)
+	v.add_child(UI.rule(Color(UI.PALE, .4), 2)); body.size_flags_vertical = SIZE_EXPAND_FILL; v.add_child(body); var h := UI.h(16); h.alignment = BoxContainer.ALIGNMENT_END; v.add_child(h)
+	var sl := UI.label("", Data.f_ital, 24, UI.PALE, 0, true); sl.name = "sub"; h.add_child(sl)   # speech goes on while the papers are open
+	var put := func(w: String, t: String, _s: float): sl.text = ("%s:  %s" % [w.capitalize(), t]) if t != "" and Game.opt.subs else ""
+	put.call(main.hud.sub_who, main.hud.sub_t if main.hud.sub_time > 0. else "", 0.); Sfx.subtitle.connect(put); r.tree_exiting.connect(func(): Sfx.subtitle.disconnect(put))
+	for b in foot: h.add_child(b)
 	return r
 func bank_line() -> String:
 	var a := ["%d scruples" % int(Game.save.bank.get("scruple", 0))]

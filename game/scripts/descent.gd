@@ -15,11 +15,9 @@ func tags_for(next: int) -> Array:
 		if next == 3 and Game.save.souls.size() < Data.SOULS.size(): o.append(_t("jars", "jars"))
 		else: o.append(_t("heal", _room()))
 		return o
-	var pool := ["aff", "aff", "aff", "grain", "mat", "lore", "heal"] if k == "fight" else ["rare", "rare", "mat"]; pool.shuffle(); var o := []; var used := []
-	for r in pool:
-		if r in used: continue
-		used.append(r); o.append(_t(r, _room()))
-		if o.size() == (3 if randf() < .45 else 2): break
+	var main_: String = "aff" if k == "fight" else "rare"; var pool := ["aff", "grain", "mat", "lore", "heal"] if k == "fight" else ["mat", "aff"]; pool.shuffle(); var o := [_t(main_, _room()), _t(pool[0], _room())]   # there is always a chart to choose
+	if randf() < .45 and pool.size() > 2: o.append(_t(pool[1], _room()))
+	o.shuffle()
 	return o
 func _room() -> String:
 	if bag.is_empty(): bag = Chambers.LIMBO.duplicate(); bag.shuffle()
@@ -29,10 +27,14 @@ func _t(k: String, room: String) -> Dictionary:
 	if k == "aff": o["grade"] = 0 if randf() < .7 else 1; if Game.tier("records") >= 2: o.sub = ["common or better", "uncommon or better"][o.grade]
 	return o
 func enter(t: Dictionary) -> void:
-	step += 1; tag = t; Game.run.depth = step; Game.run.room = t.room; Game.run.reroll = 0; Game.run["hit"] = false; clear = false; closing = false; alive = 0; waves = []; main.sweep = false; watchers = []; boss = null
+	step += 1; tag = t; Game.run.depth = step; Game.run.delirium = maxf(Game.run.delirium, minf(2.4, step * .32)); Game.run.room = t.room; Game.run.reroll = 0; Game.run["hit"] = false; clear = false; closing = false; alive = 0; waves = []; main.sweep = false; watchers = []; boss = null
 	kit = main.build(Chambers.make(t.room, randi(), tags_for(step + 1)), {"out": t.room == "court"}); for d in kit.doors: d.opened.connect(_leave)
-	main.player.place(Vector3(0, .1, -1.1)); main.player.active = true; main.hud.show_hud = true; watchers = get_tree().get_nodes_in_group("watchers")
+	main.player.place(Vector3(0, .1, -1.1)); 
+	if step == 0: await main.prewarm(); if not is_inside_tree(): return
+	main.player.active = true; main.hud.show_hud = true; watchers = get_tree().get_nodes_in_group("watchers")
 	if Game.run.beast != "": beast = Beast.make(Game.run.beast, Vector3(1.2, .2, -1.4))
+	if t.room != "court": for i in randi_range(0, 3): Critter.add(kit)
+	if step in [2, 5, 6] and randf() < .75: _glimpse()
 	_soul_light(); main.hud.objective(Chambers.NAMES[t.room], ["First Ward", "First Ward", "First Ward", "A pause", "The Hunt", "Lower First Ward", "Lower First Ward", "A last pause", "The end of the queue"][mini(step, 8)]); Fx.fade(0., 1.1); main.hud.say_banner(Chambers.NAMES[t.room].to_upper(), "Circle I. Limbo.   Chamber %d of %d" % [step + 1, PLAN.size()], 3.6)
 	match PLAN[step] if t.kind not in ["heal"] else "calm":
 		"rest": _rest()
@@ -67,7 +69,7 @@ func _spawn(l: Array) -> void:
 	alive += l.size()
 	if Game.lie(2): for i in randi_range(1, int(Game.run.delirium)): Enemy.make(["unadmitted", "usher", "orderly"].pick_random(), spot(), {"phantom": true})
 func _met(n: String) -> void:
-	if not Game.save.heard.has("met_" + n): Game.save.heard["met_" + n] = 1; main.hud.tip(Data.ENEMIES[n].name + ".  " + {"unadmitted": "Shoot the head. When one kneels, finish it.", "orderly": "Slow, heavy, hard to stagger. Strike with the saw as it swings.", "usher": "Throws its own spine. Keep moving sideways.", "novice": "Her tears follow you. Break line of sight.", "bedridden": "Low and fast. It leaps.", "dropsical": "Do not be near it when it dies.", "truant": "Circles, then bites. Wait for the leap."}.get(n, ""), 7.)
+	if not Game.save.heard.has("met_" + n): Game.save.heard["met_" + n] = 1; if n not in ["visitor", "registrar"]: main.hud.tip(Data.ENEMIES[n].name + ".  " + {"unadmitted": "Shoot the head. When one kneels, finish it.", "orderly": "Slow, heavy, hard to stagger. Strike with the saw as it swings.", "usher": "Throws its own spine. Keep moving sideways.", "novice": "Her tears follow you. Break line of sight.", "bedridden": "Low and fast. It leaps.", "dropsical": "Do not be near it when it dies.", "truant": "Circles, then bites. Wait for the leap."}.get(n, ""), 7.)
 func spot(near := 7.) -> Vector3:
 	var pl: Vector3 = main.player.global_position; var best := Vector3.ZERO; var map: RID = kit.get_world_3d().navigation_map
 	for i in 14: var s: Vector3 = NavigationServer3D.map_get_closest_point(map, kit.spawns.pick_random()); if s.length() > .1 and s.y < 1.: best = s; if s.distance_to(pl) > near and s.distance_to(pl) < 24.: break
@@ -77,7 +79,7 @@ func _dead(e: Enemy) -> void:
 	alive -= 1; var left: int = alive + waves.map(func(w): return w.size()).reduce(func(a, b): return a + b, 0); if left > 0: main.hud.objective(Chambers.NAMES[Game.run.room], "%d left in the queue" % left)
 	if alive <= 0 and waves.is_empty() and not clear and PLAN[step] in ["fight", "elite"]: _clear()
 func _clear() -> void:
-	clear = true; main.sweep = true; Fx.slowmo(.3, .5); Sfx.music("explore_%d" % (step % 2)); Sfx.ui("gong", -4.); Game.delirious(-.3)
+	clear = true; main.sweep = true; Fx.slowmo(.3, .5); Sfx.music("explore_%d" % (step % 2)); Sfx.ui("gong", -4.); Game.delirious(-.1)
 	if not Game.run.hit: Game.stat("clean"); Game.toast.emit("Clean cuffs", "Not touched once.  +15 grains", UI.BRASS); Game.run.grain += 15
 	if randf() < .3: Sfx.say(["kill_1", "kill_2"].pick_random())
 	_reward(tag.kind, Vector3(0, 0, -kit.l + 5.5))
@@ -104,6 +106,7 @@ func _rest() -> void:
 	Sfx.bed("amb_ward"); Sfx.music("explore_%d" % (step % 2)); clear = true; Game.delirious(-.8)
 	if tag.kind == "shop":
 		var pl: Player = main.player; var st := [{"n": "Laudanum phial", "c": 35, "t": "One more swallow.", "f": func(): Game.run.phials += 1}, {"n": "Iodine and a hard look", "c": 25, "t": "Restores 60 health.", "f": func(): pl.heal(60.)}, {"n": "Case of cartridges", "c": 20, "t": "Fills every weapon.", "f": func(): pl.vm.grant(1.)}, {"n": "Stick grenades, two", "c": 20, "t": "From somebody's war.", "f": func(): Game.run.nades += 2}, {"n": "Smelling salts", "c": 25, "t": "Clears delirium.", "f": func(): Game.delirious(-4.)}, {"n": "A fresh complaint", "c": 60, "t": "Choose one affliction, uncommon or better.", "menu": true, "f": func(): main.menus.afflict(3, 1)}, {"n": "Something in a sealed envelope", "c": 30, "t": "Testimony.", "f": func(): Pickup.drop("lore", pl.global_position)}]
+		for q in st: q.c = int(q.c * (1.5 + .45 * step) / 5.) * 5
 		Station.add(kit, kit.anchors.shop + Vector3(.7, 0, 0), "Look over the counter", func(): main.menus.shop(st), 1.2)
 	elif tag.kind == "jars":
 		var left := Data.SOULS.keys().filter(func(x): return not (x in Game.save.souls)); var id: String = left[0] if left.size() else ""
@@ -168,12 +171,22 @@ func _lie(pl: Player) -> void:
 			var a := Enemy.make(["usher", "novice", "orderly"].pick_random(), NavigationServer3D.map_get_closest_point(kit.get_world_3d().navigation_map, pl.global_position + pl.cam.global_basis.z * Vector3(1, 0, 1) * 6.) + Vector3.UP * .05, {"phantom": true}); a.snd("idle", -6.)
 		3: blackout(pl, not fight)
 		4: Sfx.at(["registrar_scream", "visitor_scream"].pick_random(), pl.global_position + pl.cam.global_basis.z * 3., 2.); Game.toast.emit("The First Ward", "Everybody here is already dead.  Including you.", UI.MERC); Fx.shake(.4)
+## The Doctor, at the far door, watching. He is never there when you arrive.
+func _glimpse() -> void:
+	var c := Creature.new(); kit.add_child(c); c.setup("quenstedt", {"blood": 0.}); c.position = Vector3(0, 0, -kit.l + 1.2); c.rotation.y = PI; c.play("idle", .6); var pl: Player = main.player; var u := 0.
+	while is_instance_valid(c) and c.is_inside_tree():
+		await get_tree().process_frame; if not is_instance_valid(c) or not c.is_inside_tree(): return
+		if pl.global_position.distance_to(c.global_position) < 12. or pl.in_lamp(c.global_position + Vector3.UP * 1.4, 1.7): u += get_process_delta_time()
+		if u > .7 or Game.run.get("kills", 0) > 60:
+			Sfx.at("buzz", c.global_position, -4.); Sfx.at("hum_far", c.global_position); c.queue_free(); var b: OmniLight3D = kit.doors[0].bulb if kit.doors.size() else null
+			if b: var e := b.light_energy; b.light_energy = 0.; b.create_tween().tween_property(b, "light_energy", e, .1).set_delay(.4)
+			return
 ## The lights go. For a moment there is somebody very close.
 func blackout(pl: Player, face: bool) -> void:
 	scares += 1; var ls := kit.find_children("*", "Light3D", true, false).filter(func(x): return x.visible); Sfx.ui("buzz", -4.); for l in ls: l.visible = false
 	var was := pl.lamp_on; pl.lamp_on = false; await get_tree().create_timer(randf_range(.9, 1.6)).timeout; if not is_instance_valid(kit) or not kit.is_inside_tree(): pl.lamp_on = was; return
 	if face:
-		var c := Creature.new(); kit.add_child(c); c.setup(["usher", "novice", "unadmitted", "orderly"].pick_random(), {}); var f := -pl.cam.global_basis.z; f.y = 0.; f = f.normalized(); c.global_position = pl.global_position + f * 1.05 + Vector3.DOWN * maxf(0., c.joint("head").y - c.global_position.y - 1.58); c.look_at(pl.global_position * Vector3(1, 0, 1) + Vector3(0, c.global_position.y, 0)); c.play("scream", 1.4, .2)
+		var c := Creature.new(); kit.add_child(c); c.setup(["usher", "novice", "unadmitted", "orderly", "quenstedt"].pick_random(), {}); var f := -pl.cam.global_basis.z; f.y = 0.; f = f.normalized(); c.global_position = pl.global_position + f * 1.05 + Vector3.DOWN * maxf(0., c.joint("head").y - c.global_position.y - 1.58); c.look_at(pl.global_position * Vector3(1, 0, 1) + Vector3(0, c.global_position.y, 0)); c.play("scream", 1.4, .2)
 		for m in Mats.meshes(c): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var s := OmniLight3D.new(); s.light_color = Color(1., .75, .55); s.light_energy = 3.; s.omni_range = 3.; pl.cam.add_child(s); s.position = Vector3(0, -.35, -.3); Sfx.ui("sting_%d" % (randi() % 3), 2.); Sfx.ui("unadmitted_attack_0", 2., .7); Fx.shake(.8); Fx.hurt = .5; await get_tree().create_timer(.42).timeout; c.queue_free(); s.queue_free(); await get_tree().create_timer(.35).timeout
 	for l in ls: if is_instance_valid(l): l.visible = true
