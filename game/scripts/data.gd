@@ -1,5 +1,10 @@
 extends Node
 ## All tunable content. Text and numbers live here so later circles only add rows.
+## The scanned rooms ship as a second pack beside the executable; later wards can arrive the same way.
+func _init() -> void:
+	if OS.has_feature("editor"): return
+	for f in ["Rooms.pck"]:
+		if not ProjectSettings.load_resource_pack(OS.get_executable_path().get_base_dir().path_join(f), false): OS.alert("%s is missing.\n\nExtract BOTH zip files into the same folder, then start Scruple.exe again." % f, "SCRUPLE"); OS.kill(OS.get_process_id())
 var f_text: Font; var f_ital: Font; var f_bold: Font; var f_sign: Font; var f_hand: Font; var f_note: Font; var f_script: Font
 var voice := {}
 func _enter_tree() -> void:

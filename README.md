@@ -12,7 +12,8 @@ and there are nine wards below the ground floor that nobody built.
 
 ## Play it
 
-Unzip the Windows build anywhere and run `Scruple.exe`. Keep `Scruple.pck` beside it. Nothing needs installing.
+The Windows build comes as two zips. Extract **both** into the same place, so that the `Scruple` folder holds `Scruple.exe`,
+`Scruple.pck` and `Rooms.pck`, then run `Scruple.exe`. Nothing needs installing.
 The program is unsigned, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**.
 
 Saves and settings are in `%APPDATA%\Scruple`. Delete `save.json` there to start again.
@@ -51,7 +52,8 @@ Press **F3** for frame timing. In Settings, lower **Upscaling** first, then **Qu
 2. Get [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/) (standard version, one executable).
 3. Import `game/project.godot`. The first import compresses about 1,700 files and takes several minutes. Press F5 to play.
 
-To build the executable, install the export templates (*Editor > Manage Export Templates*), then use *Project > Export > Windows Desktop*.
+To build the executable, install the export templates (*Editor > Manage Export Templates*), then in *Project > Export* export both presets into the
+same folder: *Windows Desktop* (`Scruple.exe`, `Scruple.pck`) and *Rooms* (`Rooms.pck`, as a pack).
 
 ## Layout
 
