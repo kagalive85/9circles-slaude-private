@@ -1,0 +1,85 @@
+# id | speaker | processing | text
+pro_1|ottoline|close|The road to Hohenleid closes in October. I arrived in December. The driver would not say who had cleared the snow.
+pro_2|ottoline|close|Eleven patients, admitted over four years. No discharges. No certificates. No graves. Someone ought to have asked. So I am asking.
+pro_3|ottoline|close|My name is Ottoline Varga-Reisz. I find people. I am very good at it, and I have never once been asked to find anyone who wanted it.
+pro_4|ottoline|close|I should say that I was hired. It is what I told the driver.
+pro_5|ottoline|close|The front door was open. All the lamps were lit. And the lift was already coming up.
+tut_move|ottoline|close|Reception. A bell, a register, and nobody. Warm coffee. That is worse.
+tut_register|ottoline|close|The register. Eleven names, in a good hand. And one more at the bottom, with the ink still wet. Mine.
+tut_tannoy|quenstedt|tannoy|Good evening, Miss Reisz. You have been expected since nineteen seventeen. Do take a seat.
+tut_lamp|ottoline|close|A miner's lamp. Lit. Someone wants me to see where I am going. How considerate.
+tut_lamp2|perpetua|room|Keep that lamp by you. This house tells lies. Doors. Voices. Even the count of your own bullets. But a false thing throws no shadow. Remember that and you may live to be sorry.
+tut_gun|ottoline|close|My own service pistol. I handed it in when the war ended. I have the receipt.
+tut_first|ottoline|close|Sir? Sir, are you a patient here? Oh. Oh, what have they done with your face.
+tut_after|ottoline|close|He had a ticket sewn to his tongue. Number six hundred and eleven. I am sure that is a coincidence.
+tut_dash|perpetua|room|They are slow to think and quick to grab. Step through them. Never away.
+tut_rite|perpetua|room|When one kneels, go to it. Finish it properly. It is the only kindness left in the building, and it will mend you besides.
+tut_lift|quenstedt|tannoy|The first ward is ready for you. There is a short wait. There is, I am afraid, only a wait.
+hq_wake|perpetua|room|There you are. Bed nine. You were dead for eleven minutes. I wrote it in the book, and then I crossed it out.
+hq_first|perpetua|room|Sister Perpetua Oyelaran. I nurse whoever is left. For tonight, that is you. The house will not let you out by the front, and I have tried it with an axe.
+hq_perp_1|perpetua|room|He taught us that guilt was a germ. We boiled the instruments. We boiled everything. And still I could hear it breathing in the jars.
+hq_perp_2|perpetua|room|I have not slept since nineteen twenty-two. I do not miss it. I know who waits there.
+hq_perp_3|perpetua|room|You mutter when you are dead. A bird's name. Kestrel, kestrel. Is that someone you loved?
+hq_perp_4|perpetua|room|Bring me what you scrape off them. It all steeps. Grief makes a good tincture. Shame wants straining.
+hq_knell_1|knell|room|Knell. Gunsmith, Ninth Carinthian Rifles. Do not trouble to salute. I have only the one hand, and I keep it for work.
+hq_knell_2|knell|room|You carry that pistol like staff. Clean cuffs. Somebody who sent paper, and never followed it.
+hq_knell_3|knell|room|Six hundred and eleven of us went up the Sella. The report said the pass was empty. I would like to meet the hand that wrote that. I have kept a place on the bench for it.
+hq_knell_4|knell|room|Bring me bone and I will make you a barrel. Bring me an apology and I will throw it in the stove.
+hq_mina_1|mina|room|Wilhelmina Aschenbrand, Records. Please do not touch the shelves. Some of these people have not happened yet.
+hq_mina_2|mina|room|I have your file here. It is the only one that gets shorter when I read it.
+hq_mina_3|mina|room|You told Sister you were hired. By whom? I ask because I must fill in the box, and the box keeps filling itself in.
+hq_mina_4|mina|room|There is a tenth drawer. I have never opened it. It is warm.
+hq_pfennig|ottoline|close|An avalanche dog. Or what is left when you take away everything but the wish to find someone. Hello, Pfennig.
+hq_build|knell|room|There. Nailed, oiled, and very nearly square. The house hates it.
+limbo_in|ottoline|close|Benches. As far as the lamp will go. Every one of them warm.
+limbo_tan1|quenstedt|tannoy|Ward one. The unadmitted. They did nothing wrong, Miss Reisz. They also did nothing. We have never known where to put them.
+limbo_tan2|quenstedt|tannoy|Now serving number six hundred and nine.
+limbo_tan3|quenstedt|tannoy|Would the visitor in ward one please stop shooting the visitors in ward one.
+limbo_tan4|quenstedt|tannoy|You wrote so well, you know. Such clear prose. The pass is unoccupied. Four words, and look how many people live in them.
+limbo_tan5|quenstedt|tannoy|I should like you to know that nobody here blames you. That is what the building is for.
+limbo_ott1|ottoline|close|The clocks have all stopped at ten past four. That is when the Ninth stepped off. I mean, I read that somewhere.
+limbo_ott2|ottoline|close|I did not know any of these people. I want that written down.
+limbo_ott3|ottoline|close|That door was on the left. I am nearly certain that door was on the left.
+limbo_ott4|ottoline|close|Someone is humming. It is a marching song. I should not know the words.
+limbo_ott5|ottoline|close|They are not angry. That is what I cannot bear. They budge up, to make room.
+limbo_snow|ottoline|close|Snow. Trees. I have gone down, and come out under a sky. That is not the sky, is it.
+hunt_1|ottoline|close|Something has been sitting at the end of each bed. The mattresses are pressed flat. It has very long hands.
+hunt_2|tau|lamp|The Long Visitor. It came at night, when the nurses were gone. It only ever wanted to hold your hand. Shoot the back, Fräulein. That is where it keeps the hands it was given.
+hunt_3|ottoline|close|It said thank you. As it died. It said thank you for coming.
+boss_1|registrar|demon|Name.
+boss_2|registrar|demon|Reisz. Ottoline. Occupation, liar. Next of kin, six hundred and eleven.
+boss_3|registrar|demon|I weigh them all, and I send them down. I have waited at this desk since there was a desk. And not one of them has ever asked me how I am.
+boss_p2|registrar|demon|Your papers are not in order.
+boss_p3|registrar|demon|Then I shall come round the counter.
+boss_t1|registrar|demon|Take a number.
+boss_t2|registrar|demon|Denied.
+boss_t3|registrar|demon|Sign here. And here. And here.
+boss_die|registrar|demon|Admitted. Go down. He has kept your bed warm.
+boss_after|quenstedt|tannoy|Oh, well done. Do you know, I have been trying to discharge that man for years. Ward two is a little damp. Bring a coat.
+boss_ott|ottoline|close|There is a second lift behind the desk. There are nine buttons. The ninth one is worn smooth, as if somebody comes and goes.
+tau_free|tau|lamp|Corporal Emmerich Tau. I have been in that jar four years. May I ride in your lamp? I do not weigh anything now.
+tau_1|tau|lamp|Behind you, Fräulein.
+tau_2|tau|lamp|Reload. I say it as a friend.
+tau_3|tau|lamp|You shoot like someone who is sorry. It pulls to the left.
+tau_4|tau|lamp|I had a wife in Villach. I have been trying to remember which one of us died.
+tau_5|tau|lamp|There were bells, on the Sella. The report said there would be nobody, so when we heard bells, we waved.
+leo_free|leocadia|lamp|Leocadia Finch-Moravec. Soprano. They cured me of my sister. I would like to go and find what they cut out.
+leo_1|leocadia|lamp|Left. No. My left.
+leo_2|leocadia|lamp|That one is not there, darling. Look at its feet.
+leo_3|leocadia|lamp|You hum when you reload. It is flat.
+leo_4|leocadia|lamp|I let her drown so that I could keep a note. It was a very good note.
+low_1|ottoline|close|That is a good deal of blood. Some of it must be mine.
+low_2|ottoline|close|Up. Get up. They did not get to lie down.
+kill_1|ottoline|close|I am sorry. I am. I say it every time, and it gets shorter.
+kill_2|ottoline|close|Rest. One of us should.
+beast_1|ottoline|close|Good dog. Terrible dog. Good dog.
+w_1|whisper|whisper|Ottoline.
+w_2|whisper|whisper|The pass is unoccupied.
+w_3|whisper|whisper|Behind the door.
+w_4|whisper|whisper|You are not in the lift. You never left the lift.
+w_5|whisper|whisper|He is counting your teeth.
+w_6|whisper|whisper|Do not turn round.
+w_7|whisper|whisper|That was not your reload.
+w_8|whisper|whisper|Six hundred and eleven.
+false_death|patient|abyss|There. You see how easy it would be. Get up. I am not finished being sorry for you.
+p1_hq|patient|abyss|Ottoline. I can hear you walking on my ceiling.
