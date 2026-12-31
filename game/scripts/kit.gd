@@ -159,7 +159,7 @@ func window(p: Vector3, facing: Vector3, ww := 1.7, hh := 2.6, light := true, en
 func frosted(c: Color, e: float) -> ShaderMaterial:
 	var k := "fr%s%s" % [c, e]
 	if Mats.cache.has(k): return Mats.cache[k]
-	var sh := Shader.new(); sh.code = "shader_type spatial; uniform sampler2D n:repeat_enable; uniform vec4 c:source_color; uniform float e; void fragment(){ vec4 a=texture(n,UV*vec2(1.0,1.6)); vec4 b=texture(n,UV*6.0); float f=smoothstep(.35,.75,a.r+.35*length(UV-.5)); ALBEDO=mix(vec3(.02,.025,.035),vec3(.5,.56,.62),f*.6); ROUGHNESS=mix(.08,.7,f); EMISSION=c.rgb*e*(.25+f*.9+b.b*.25); }"
+	var sh := Shader.new(); sh.code = "shader_type spatial; uniform sampler2D n:repeat_enable; uniform vec4 c:source_color; uniform float e; void fragment(){ vec2 g=fract(UV*vec2(3.0,5.0)); float ed=max(abs(g.x-.5),abs(g.y-.5))*2.0; float a=texture(n,UV*2.3).r; float b=texture(n,UV*9.0).g; float f=clamp(.42+.35*a+.25*b+smoothstep(.45,1.0,ed+.3*a)*.5,0.0,1.0); float dirt=smoothstep(.2,1.0,UV.y+.35*a); ALBEDO=mix(vec3(.05,.06,.075),vec3(.46,.50,.54),f*.6)*(1.0-.45*dirt); ROUGHNESS=mix(.35,.85,f); EMISSION=c.rgb*e*(.18+f*.62)*(1.0-.6*dirt); }"
 	var m := ShaderMaterial.new(); m.shader = sh; m.set_shader_parameter("n", Mats.noise); m.set_shader_parameter("c", c); m.set_shader_parameter("e", e); Mats.cache[k] = m
 	return m
 

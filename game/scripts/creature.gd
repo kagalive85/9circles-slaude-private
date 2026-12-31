@@ -55,7 +55,9 @@ func play(a: String, speed := 1., from := -1.) -> float:
 	if from >= 0: ap.seek(from)
 	return ap.get_animation(a).length / speed
 func bone_pos(b: int) -> Vector3: return skel.global_transform * skel.get_bone_global_pose(b).origin
-func joint(n: String) -> Vector3: var b := skel.find_bone(n); return bone_pos(b) if b >= 0 else global_position + Vector3.UP
+const DOGB := {"spine_02": "spine_3", "spine_03": "spine_4", "spine_01": "hips", "neck_01": "spine_4", "hand_r": "nose", "hand_l": "nose"}
+func fb(n: String) -> int: var b := skel.find_bone(n); return b if b >= 0 else skel.find_bone(DOGB.get(n, "hips"))
+func joint(n: String) -> Vector3: var b := fb(n); return bone_pos(b) if b >= 0 else global_position + Vector3.UP
 func par(k: String, v) -> void:
 	for m in mats: m.set_shader_parameter(k, v)
 ## Ray against bone capsules. Returns {} or {t, pos, region, mul, bone}
@@ -76,6 +78,7 @@ func ray(o: Vector3, d: Vector3, far: float, fat := 0.) -> Dictionary:
 			if best.is_empty() or t < best.t: best = {"t": t, "pos": o + d * t, "region": k[3], "mul": k[4], "bone": k[0]}
 	return best
 func wound(p: Vector3, bone: int, r: float) -> void:
+	if bone < 0: return
 	var loc := skel.global_transform.affine_inverse() * p; var rest := skel.get_bone_global_rest(bone) * (skel.get_bone_global_pose(bone).affine_inverse() * loc)
 	if wounds.size() >= 12: wounds.remove_at(0)
 	wounds.append(Vector4(rest.x, rest.y, rest.z, r)); var a := wounds.duplicate(); a.resize(12); par("wounds", a); par("wound_n", wounds.size())

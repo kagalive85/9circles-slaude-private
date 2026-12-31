@@ -1,0 +1,20 @@
+SCRUPLE: THE NINTH WARD
+A private, non-commercial work. Not for sale or redistribution as a commercial product.
+
+Full licences and source links are in docs/CREDITS.md in the repository.
+
+ENGINE   Godot Engine 4.7, MIT licence. Physics by Jolt.
+
+SCANS, PROPS AND SKIES   Poly Haven (polyhaven.com), CC0.
+
+BODIES   MakeHuman and MPFB community assets, CC0. Movement: Mesh2Motion, CC0.
+
+VOICES   Synthesised with Kokoro-82M, Apache 2.0, then treated by hand-written filters. No real person was recorded or imitated.
+
+MUSIC   Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0. creativecommons.org/licenses/by/4.0. Edited and mixed for this game.
+
+SOUND   OpenGameArt.org CC0 collections, with original synthesis.
+
+TYPE   Old Standard, League Gothic, Homemade Apple, Reenie Beanie and Mrs Saint Delafield. SIL Open Font Licence and Apache 2.0.
+
+With apologies to Dante Alighieri, who went first.

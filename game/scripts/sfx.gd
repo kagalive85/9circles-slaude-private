@@ -43,7 +43,7 @@ func bed(n: String, db := -9.) -> void:
 	var s := get_s(n); if s is AudioStreamOggVorbis: s.loop = true
 	amb.stream = s; amb.volume_db = db; if s: amb.play()
 func loop_at(n: String, parent: Node3D, p: Vector3, db := -8., dist := 14.) -> AudioStreamPlayer3D:
-	var s := get_s(n).duplicate() as AudioStreamOggVorbis; s.loop = true; var a := AudioStreamPlayer3D.new(); a.stream = s; a.volume_db = db; a.max_distance = dist; a.unit_size = 3.; a.bus = "World"; a.position = p; parent.add_child(a); a.play(); return a
+	var s := get_s(n).duplicate() as AudioStreamOggVorbis; s.loop = true; var a := AudioStreamPlayer3D.new(); a.stream = s; a.volume_db = db; a.max_distance = dist; a.unit_size = 3.; a.bus = "World"; a.position = p; a.autoplay = true; parent.add_child(a); return a
 ## Queue a spoken line. once: only the first time per save.
 func say(id: String, once := false, urgent := false) -> void:
 	if once:

@@ -39,10 +39,10 @@ void fragment() {
 		c *= mix(vec3(1.0), vec3(0.62, 0.55, 0.42), smoothstep(0.45, 0.8, nz.g)); c = mix(c, vec3(0.28, 0.05, 0.05), smoothstep(0.62, 0.85, nz.r) * 0.45);
 		ro = mix(0.62, 0.30, wetness * nf.g); sub = 0.35; bump = 0.5;
 	} else if (kind == 1) { c *= 0.75 + 0.35 * nf.r; c = mix(c, c * vec3(0.42, 0.36, 0.26), smoothstep(0.35, 0.8, nz.g) * 0.8); ro = 0.94; bump = 0.25; }
-	else if (kind == 2) { float s = nf.b; c = mix(vec3(0.20, 0.018, 0.014), vec3(0.42, 0.07, 0.05), s); c = mix(c, vec3(0.62, 0.50, 0.38), smoothstep(0.80, 0.95, nz.b) * 0.7); ro = mix(0.16, 0.42, nf.r); sub = 0.3; bump = 0.9; }
+	else if (kind == 2) { float s = nf.b; c = mix(vec3(0.085, 0.012, 0.010), vec3(0.24, 0.050, 0.038), s); c = mix(c, vec3(0.46, 0.37, 0.28), smoothstep(0.62, 0.85, nz.b + nf.g * 0.12) * 0.75); c *= 0.6 + 0.6 * nz.g; ro = mix(0.28, 0.6, nf.r); sub = 0.3; bump = 0.9; }
 	else if (kind == 3) { c = mix(vec3(0.62, 0.53, 0.38), vec3(0.20, 0.10, 0.05), smoothstep(0.4, 0.75, nf.g)); ro = 0.32; bump = 0.3; }
 	else if (kind == 4) { c = mix(vec3(0.07), vec3(0.20, 0.08, 0.03), nf.r); ro = 0.4; me = 0.8; bump = 0.4; }
-	else { c = mix(vec3(0.42, 0.20, 0.16), vec3(0.56, 0.42, 0.24), nz.r); ro = 0.18; sub = 0.8; bump = 0.6; EMISSION += vec3(0.65, 0.16, 0.05) * weak * (0.35 + 0.3 * sin(TIME * 3.1 + rp.y * 6.0)) * (1.0 - nf.b * 0.6); }
+	else { c = mix(vec3(0.42, 0.20, 0.16), vec3(0.56, 0.42, 0.24), nz.r); ro = 0.18; sub = 0.8; bump = 0.6; EMISSION += vec3(0.17, 0.035, 0.010) * weak * (0.35 + 0.3 * sin(TIME * 3.1 + rp.y * 6.0)) * (1.0 - nf.b * 0.6); }
 	float sp = smoothstep(0.80 - blood * 0.5, 0.86 - blood * 0.5, nz.r * 0.6 + nf.r * 0.4);
 	vec3 bl = mix(vec3(0.10, 0.006, 0.005), vec3(0.22, 0.014, 0.010), nf.g);
 	if (kind != 3) { c = mix(c, bl, sp * 0.85); ro = mix(ro, 0.22, sp * 0.8); }

@@ -32,7 +32,7 @@ static func bench(k: Kit, p: Vector3, rot := 0., L := 3.0) -> void:
 	k.collide(p + Vector3.UP * .32, Vector3(L, .64, .6), rot)
 
 static func bed(k: Kit, p: Vector3, rot: float, occupied := false) -> void:
-	k.prop("old_bed_frame", p, rot); var b := Basis(Vector3.UP, rot); var lin := Mats.surface("denim_fabric", 1.5, {"tint": Color(.92, .88, .78), "grime": .75, "height": 90.})
+	k.prop("old_bed_frame", p, rot); var b := Basis(Vector3.UP, rot); var lin := Mats.surface("denim_fabric", 1.5, {"tint": Color(2.3, 1.55, 1.02), "grime": .75, "height": 90.})
 	var bb: AABB = Kit.bcache["old_bed_frame"]; var L := maxf(bb.size.z, bb.size.x); var W := minf(bb.size.z, bb.size.x); var along := Vector3(0, 0, 1) if bb.size.z > bb.size.x else Vector3(1, 0, 0); var ac := Vector3(1, 0, 0) if bb.size.z > bb.size.x else Vector3(0, 0, 1)
 	k.box(lin, p + b * (Vector3.UP * .5), b * Vector3.ZERO + (along * (L * .92) + ac * (W * .86) + Vector3.UP * .16), false, rot, .05); k.box(lin, p + b * (Vector3.UP * .62 + along * L * .34), along * .38 + ac * W * .62 + Vector3.UP * .11, false, rot, .045)
 	if occupied:   # a sheeted shape
@@ -41,19 +41,19 @@ static func bed(k: Kit, p: Vector3, rot: float, occupied := false) -> void:
 
 static func tub(k: Kit, p: Vector3, rot: float, fill: Color) -> void:
 	var b := Basis(Vector3.UP, rot); var m := Mats.surface("marble_01", .8, {"grime": .8, "tint": Color(.85, .85, .8), "rough_mul": .45, "height": 90.}); var N := 24; var s := k.S(m)
-	var ring := func(r: float, y: float, i: int) -> Vector3: var a := TAU * i / N; return p + b * Vector3(cos(a) * (.36 + r), y, sin(a) * (.78 + r))
-	var prof := [[-.12, .12], [-.02, .2], [.03, .55], [.08, .60], [.08, .63], [.0, .63], [-.04, .55], [-.1, .25], [-.36, .22]]
+	var prof := [[-.12, .12], [-.02, .2], [.03, .38], [.06, .55], [.10, .60], [.10, .635], [.03, .64], [-.02, .60], [-.05, .45], [-.12, .25], [-.36, .22]]; N = 36
+	var pt := func(j: int, i: int) -> Vector3: var a := TAU * i / N; return Vector3(cos(a) * (.36 + prof[j][0]), prof[j][1], sin(a) * (.78 + prof[j][0]))
+	var nm := func(j: int, i: int) -> Vector3: var u: Vector3 = pt.call(mini(j + 1, prof.size() - 1), i) - pt.call(maxi(j - 1, 0), i); var a := TAU * i / N; return (u.cross(Vector3(-sin(a) * .36, 0, cos(a) * .78)) * 1.).normalized()
 	for j in prof.size() - 1:
 		for i in N:
-			var q := [ring.call(prof[j][0], prof[j][1], i), ring.call(prof[j][0], prof[j][1], i + 1), ring.call(prof[j + 1][0], prof[j + 1][1], i + 1), ring.call(prof[j + 1][0], prof[j + 1][1], i)]
-			k.quad(m, q[0], q[1], q[2], q[3])
+			for q in [[j, i], [j, i + 1], [j + 1, i + 1], [j, i], [j + 1, i + 1], [j + 1, i]]: s.set_normal(b * nm.call(q[0], q[1])); s.set_uv(Vector2.ZERO); s.add_vertex(p + b * pt.call(q[0], q[1]))
 	var w := MeshInstance3D.new(); var cy := CylinderMesh.new(); cy.top_radius = .37; cy.bottom_radius = .37; cy.height = .01; w.mesh = cy; w.scale = Vector3(1, 1, 2.1); w.position = p + Vector3.UP * .5; w.rotation.y = rot; w.material_override = Mats.simple(fill, .03, .0); k.add_child(w)
 	for x: float in [-.28, .28]:
 		for z: float in [-.6, .6]: k.box(Mats.simple(Color(.3, .2, .1), .4, 1.), p + b * Vector3(x, .07, z), Vector3(.07, .14, .07), false, rot, .01)
 	k.collide(p + Vector3.UP * .33, Vector3(.95, .66, 1.8), rot)
 
 static func curtain(k: Kit, a: Vector3, b: Vector3, hh := 2.3) -> void:
-	var m := Mats.surface("denim_fabric", 1.2, {"tint": Color(.72, .76, .68), "grime": .9, "height": 90.}); var n := 30
+	var m := Mats.surface("denim_fabric", 1.2, {"tint": Color(1.7, 1.32, .92), "grime": .9, "height": 90.}); var n := 30
 	for i in n:
 		var f := func(t: float) -> Vector3: return a.lerp(b, t) + (b - a).cross(Vector3.UP).normalized() * sin(t * 47.) * .07
 		var p: Vector3 = f.call(float(i) / n); var q: Vector3 = f.call(float(i + 1) / n)

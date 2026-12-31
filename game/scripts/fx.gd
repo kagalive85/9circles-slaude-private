@@ -12,6 +12,9 @@ func _process(d: float) -> void:
 	hurt = move_toward(hurt, 0., d * 1.3); trauma = move_toward(trauma, 0., d * 1.5)
 	lens_mat.set_shader_parameter("hurt", hurt); lens_mat.set_shader_parameter("fade", fade_v)
 	if time_t > 0.: time_t -= d / maxf(Engine.time_scale, .01); if time_t <= 0.: Engine.time_scale = 1.
+func expire(n: Node, s: float) -> void:
+	if n.is_inside_tree(): var tw := n.create_tween(); tw.tween_interval(s); tw.tween_callback(n.queue_free)
+	else: n.ready.connect(func(): expire(n, s), CONNECT_ONE_SHOT)
 func lens_set(k: String, v) -> void: lens_mat.set_shader_parameter(k, v)
 func fade(to: float, t := .8, c := Color.BLACK) -> Signal:
 	if fade_tw: fade_tw.kill()
@@ -55,7 +58,7 @@ func emit(parent: Node, p: Vector3, dir: Vector3, mat: Material, o := {}) -> GPU
 	g.process_material = m; var q := QuadMesh.new(); var z: float = o.get("size", .1); q.size = Vector2(z, z * o.get("stretch", 1.)); q.material = mat; g.draw_pass_1 = q
 	if o.has("stretch"): m.particle_flag_align_y = true; g.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Y_TO_VELOCITY
 	g.position = p; g.visibility_aabb = AABB(Vector3.ONE * -12, Vector3.ONE * 24); g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; parent.add_child(g); g.emitting = true
-	if g.one_shot: get_tree().create_timer(g.lifetime * 1.4).timeout.connect(func(): if is_instance_valid(g): g.queue_free())
+	if g.one_shot: expire(g, g.lifetime * 1.4)
 	return g
 func flash(p: Vector3, c: Color, e: float, r := 6., t := .09) -> void:
 	if not world: return
@@ -76,7 +79,7 @@ func gibs(p: Vector3, n: int, force := 5.) -> void:
 	for i in int(n * minf(1., Game.opt.particles)):
 		var b := RigidBody3D.new(); b.collision_layer = 0; b.collision_mask = 1; var m := MeshInstance3D.new(); var s := SphereMesh.new(); var z := randf_range(.03, .085); s.radius = z; s.height = z * 2; s.radial_segments = 8; s.rings = 5; m.mesh = s; m.scale = Vector3(randf_range(.6, 1.7), randf_range(.5, 1.), 1); m.material_override = _meat(i % 4 == 0); var c := CollisionShape3D.new(); var q := SphereShape3D.new(); q.radius = z * .8; c.shape = q
 		b.add_child(m); b.add_child(c); b.position = p + Vector3(randf_range(-.15, .15), randf_range(-.1, .2), randf_range(-.15, .15)); world.add_child(b); b.linear_velocity = Vector3(randf_range(-1, 1), randf_range(.3, 1.4), randf_range(-1, 1)) * force; b.angular_velocity = Vector3(randf(), randf(), randf()) * 14.
-		get_tree().create_timer(randf_range(5, 9)).timeout.connect(func(): if is_instance_valid(b): b.queue_free())
+		expire(b, randf_range(5, 9))
 func _meat(bone := false) -> StandardMaterial3D: return Mats.simple(Color(.5, .42, .3) if bone else Color(.24, .02, .016), .4 if bone else .16)
 func muzzle(parent: Node3D, p: Vector3, c := Color(1., .72, .4), s := .3) -> void:
 	emit(parent, p, Vector3.FORWARD, _mat("muzzle", true, c, false, 6.), {"n": 2, "speed": .2, "size": s, "life": .055, "end": 1.1, "grav": 0.}); emit(parent, p, Vector3.FORWARD, _mat("dot", true, Color(1., .6, .25), false, 5.), {"n": 7, "speed": 6., "size": .006, "stretch": 6., "life": .2, "spread": 16.})
@@ -85,7 +88,7 @@ func burst(p: Vector3, c: Color, s := 1.) -> void:
 	emit(world, p, Vector3.UP, _mat("glow", true, c, false, 4.), {"n": 14, "speed": 5. * s, "size": .5 * s, "life": .4, "spread": 180., "grav": 0., "damp": 6.}); emit(world, p, Vector3.UP, _mat("smoke_1", false, Color(.2, .18, .17, .5), true), {"n": 16, "speed": 3. * s, "size": 1.1 * s, "start": .4, "end": 2.4, "life": 1.7, "spread": 180., "grav": .6, "damp": 2.5}); emit(world, p, Vector3.UP, _mat("dot", true, Color(1., .5, .18), false, 6.), {"n": 40, "speed": 10. * s, "size": .02, "stretch": 5., "life": .9, "spread": 180.}); flash(p, c, 14. * s, 11. * s, .35)
 func fire(parent: Node3D, p: Vector3, s := 1., life := -1.) -> GPUParticles3D:
 	var g := emit(parent, p, Vector3.UP, _mat("smoke_0", true, Color(1., .36, .09, .55), false, 3.2), {"n": 22, "once": false, "speed": 1.5 * s, "size": .5 * s, "start": .9, "life": .75, "grav": 1.5, "spread": 14., "box": Vector3(.22, .05, .22) * s})
-	if life > 0: get_tree().create_timer(life).timeout.connect(func(): if is_instance_valid(g): g.queue_free())
+	if life > 0: expire(g, life)
 	return g
 func arc(a: Vector3, b: Vector3, c := Color(.55, .8, 1.)) -> void:
 	var im := ImmediateMesh.new(); var m := MeshInstance3D.new(); m.mesh = im; m.material_override = Mats.emissive(c, 12.); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; world.add_child(m); var s := (b - a).cross(Vector3.UP).normalized()
@@ -93,7 +96,7 @@ func arc(a: Vector3, b: Vector3, c := Color(.55, .8, 1.)) -> void:
 		im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP); var n := maxi(6, int(a.distance_to(b) * 3)); var ww := .012 if j == 0 else .005
 		for i in n + 1: var t := float(i) / n; var p := a.lerp(b, t) + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * .16 * sin(t * PI) * (1. + j); im.surface_set_normal(Vector3.UP); im.surface_add_vertex(p + s * ww); im.surface_set_normal(Vector3.UP); im.surface_add_vertex(p - s * ww + Vector3.UP * ww)
 		im.surface_end()
-	flash(b, c, 6., 6., .12); get_tree().create_timer(.07).timeout.connect(m.queue_free)
+	flash(b, c, 6., 6., .12); expire(m, .07)
 func tracer(a: Vector3, b: Vector3) -> void:
 	if a.distance_to(b) < 3.: return
 	var m := MeshInstance3D.new(); var x := BoxMesh.new(); x.size = Vector3(.008, .008, minf(5., a.distance_to(b) * .5)); m.mesh = x; m.material_override = Mats.emissive(Color(1., .75, .45), 5.); m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; world.add_child(m); m.look_at_from_position(a.lerp(b, .3), b, Vector3.UP if absf((b - a).normalized().y) < .98 else Vector3.RIGHT); var tw := m.create_tween(); tw.tween_property(m, "position", b, a.distance_to(b) / 260.); tw.tween_callback(m.queue_free)

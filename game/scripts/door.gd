@@ -22,6 +22,8 @@ func build(k: Kit) -> void:
 		k.plaque(tag.title, o + Vector3(0, H + .62, .06), Vector3(0, 0, 1), Vector2(1.9, .42), Color(.93, .9, .8), tag.get("color", Color(.07, .12, .2)))
 		if tag.has("sub"): k.plaque(tag.sub, o + Vector3(0, H + .32, .13), Vector3(0, 0, 1), Vector2(1.5, .2), Color(.1, .08, .06), Color(.8, .76, .66))
 	bulb = OmniLight3D.new(); bulb.position = Vector3(0, H + 1.0, .5); bulb.omni_range = 4.5; bulb.light_energy = .8; bulb.light_color = Color(1., .16, .08); add_child(bulb)
+func _ready() -> void: add_to_group("use")
+func use_point() -> Vector3: return global_position + Vector3.UP * 1.3
 func unlock() -> void:
 	locked = false; bulb.light_color = Color(1., .78, .45); bulb.light_energy = 1.8; Sfx.at("lock", global_position)
 func prompt() -> String: return "Locked" if locked else "Go through: " + String(tag.get("title", "door")).capitalize()
