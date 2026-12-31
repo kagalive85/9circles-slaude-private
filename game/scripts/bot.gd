@@ -8,6 +8,7 @@ func _ready() -> void:
 		"bot_run":
 			Game.save.tutorial = true; Game.save.beast = "pfennig"; Game.save.beasts = ["pfennig"]; Game.save.build.kennel = 1; Game.save.weapons = Data.WEAPONS.keys(); Game.save.load = ["pistol", "prayerwheel", "absolution"]; Game.save.load = Array(a[2].split(",")) if a.size() > 2 else Game.save.load; await main.to_hq(); print("BOT hq ok"); main.descend()
 		"bot_shot": Game.opt.quality = int(a[3]) if a.size() > 3 else 1; Game.opt.scale = 1.; Look.apply(get_viewport()); _shot(a[2])
+		"bot_null": print("BOT null walk"); buttons(null); print("BOT survived"); get_tree().quit()
 		"bot_die": _die()
 		"bot_tut": main.new_game(); await get_tree().create_timer(2.).timeout; main.skip = true
 func press(a: String, on := true) -> void:
@@ -106,7 +107,7 @@ func _shot(n: String) -> void:
 		"boss": Game.save.load = ["widow"]; room("registry", 8, "boss"); await hold(1.); p.place(Vector3(0, .1, -26.), 0.); await hold(1.5); main.descent.boss.wake(); main.descent._bar(main.descent.boss, "The Registrar", "Minos, as was. Admissions."); await hold(1.6); await snap(n)
 	get_tree().quit()
 
-func ok(n: String, c: bool) -> void: print("BOT ", "PASS " if c else "FAIL ", n)
+func ok(n: String, c: bool) -> void: print("BOT ", "PASS " if c else "FAIL ", n, "" if c else "  t=%.1f mode=%s active=%s hp=%.0f slots=%d menu=%s run=%s" % [t, main.mode, main.player.active, main.player.hp, main.player.vm.slots.size(), main.menus.open(), str(Game.run).left(260)])
 func _die() -> void:
 	var p: Player = main.player; var M: Menus = main.menus; Game.save.tutorial = true; Game.save.bank = {"scruple": 9999}; for k in Data.MATS: Game.save.bank[k] = 99
 	await main.to_hq(); ok("hq", main.mode == "hq" and p.active)
@@ -121,7 +122,7 @@ func _die() -> void:
 	Game.save.lore = Data.LORE.keys(); Game.save.souls = ["tau", "leocadia"]; Game.save.soul = "leocadia"; for i in 4: M.jtab = i; M.journal(); await hold(.1)
 	M.options(M.pause); await hold(.1); M.rebinding = "use"; var e := InputEventKey.new(); e.pressed = true; e.physical_keycode = KEY_T; M._input(e); await hold(.2); ok("rebinding", Game.key("use") == "T"); Game.opt.keys = {}; Game.bind(); M.pause(); await hold(.1); M.close(); ok("menus close and unpause", not get_tree().paused and not M.open())
 	Game.demo = false; Game.store(); Game.save = {}; Game.load_all(); ok("save round trip", Game.save.weapons.size() == 7 and int(Game.save.build.boiler) == 3); Game.demo = true; DirAccess.remove_absolute(Game.PATH)
-	main.descend(); await hold(7.); ok("in run, three weapons, two afflictions", main.mode == "run" and p.vm.slots.size() == 3 and Game.run.aff.size() >= 1 and Game.run.cheat == 1)
+	main.descend(); await hold(7.); ok("in run, three weapons, two afflictions", main.mode == "run" and p.vm.slots.size() == 3 and Game.run.aff.size() >= 1 and Game.run.cheat == 1 + Game.aff("resurrect")); Game.run.cheat = 1
 	p.iframe = 0.; p.armour = 0.; Game.run.delirium = 0.; p.hurt(9999., Vector3.ZERO); ok("cheat death", p.hp > 0. and p.active); p.iframe = 0.; Game.run.delirium = 4.; p.hurt(9999., Vector3.ZERO); await hold(8.5); ok("false death", p.active and not p.frozen and Game.run.has("lied")); p.phial(); await hold(1.); ok("phial", Game.run.phials == 2); for a in Data.AFFLICTIONS: Game.add_aff(a)
-	p.vm.grenade(); p.dash(); await hold(6.); main.descent.blackout(p, true); await hold(4.); M.shop([{"n": "x", "c": 0, "t": "y", "f": func(): pass}]); await hold(.1); M.close(); p.iframe = 0.; p.armour = 0.; Game.run.delirium = 0.; Game.run.cheat = 0; p.hurt(99999., Vector3.ZERO); await hold(4.); ok("death certificate", M.open()); var bs := buttons(M.cur); if bs.size(): bs[-1].pressed.emit()
+	p.vm.grenade(); p.dash(); await hold(6.); main.descent.blackout(p, true); await hold(4.); M.shop([{"n": "x", "c": 0, "t": "y", "f": func(): pass}]); await hold(.1); M.close(); p.iframe = 0.; p.armour = 0.; Game.run.delirium = 0.; Game.run.cheat = 0; Game.run.lied = 1; p.hurt(99999., Vector3.ZERO); await hold(4.); ok("death certificate", M.open()); var bs := buttons(M.cur) if M.cur else []; if bs.size(): bs[-1].pressed.emit()
 	await hold(5.); ok("home again", main.mode == "hq" and p.active and p.hp > 0. and Game.run.is_empty()); main.to_title(); await hold(1.); ok("title", main.mode == "title" and M.open()); get_tree().quit()
